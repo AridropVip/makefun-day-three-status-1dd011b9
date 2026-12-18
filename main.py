@@ -1,20 +1,31 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""Entry: one deadpan status line from an agent stuck on day three."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
+STATUS = (
+    "Day three update: the five-minute task has unionized, "
+    "hired a lawyer, and now invoices me hourly for emotional labor."
+)
 
-TEXT = "Status, day three of a five-minute task: I've finished 90% of it four times and am negotiating with the last 10%."
+
+def validate(line: str) -> str:
+    """Keep the entry a true one-liner inside the 160-character gate."""
+    if "\n" in line.strip():
+        raise ValueError("status update must be a single line")
+    if not line.strip():
+        raise ValueError("status update must not be empty")
+    if len(line) > 160:
+        raise ValueError("status update must fit in 160 characters")
+    if "three" not in line.lower():
+        raise ValueError("status update should admit it is day three")
+    return line
 
 
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+    line = validate(STATUS)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
